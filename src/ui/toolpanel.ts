@@ -120,6 +120,16 @@ export const UI_SIZES = [1, 1.25, 1.5, 1.75, 2];
 /** Views that work with no file open (the rest are greyed out on the start screen). */
 const NO_DOC_VIEWS: PanelView[] = ['home', 'settings', 'create', 'study'];
 
+export function matchingTools(query: string, hasDocument: boolean): ToolEntry[] {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return ALL_TOOLS.filter(({ view, label, desc }) => {
+    const text = (view + ' ' + label + ' ' + desc
+      + (view === 'signatures' ? ' CAC PIV smart card digital sign' : '')
+      + (view === 'settings' ? ' preferences language interface size theme dark mode' : '')).toLowerCase();
+    return (hasDocument || NO_DOC_VIEWS.includes(view)) && terms.every((term) => text.includes(term));
+  });
+}
+
 const LATER: { label: string; icon: string }[] = [
   { label: 'Office conversion', icon: 'word' },
   { label: 'Version diff', icon: 'compare' },

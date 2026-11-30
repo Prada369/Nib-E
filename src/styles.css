@@ -425,6 +425,47 @@ kbd {
   align-items: center;
   gap: 8px;
 }
+.command-search {
+  position: relative;
+  flex: 0 1 220px;
+  min-width: 70px;
+}
+.command-search input {
+  width: 100%;
+  min-width: 0;
+}
+.command-results {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(240px, calc(95vw / var(--ui)));
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.command-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.command-results button:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+}
+@container topbar (max-width: 1050px) {
+  .top-actions .btn-label {
+    display: none;
+  }
+}
 .top-sep {
   width: 1px;
   height: 22px;

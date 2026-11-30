@@ -43,7 +43,7 @@ import { helpSeen, openHelp } from './ui/help';
 import { icon } from './ui/icons';
 import { Sidebar } from './ui/sidebar';
 import { myStamps, useStamp } from './ui/stamps';
-import { ToolPanel } from './ui/toolpanel';
+import { matchingTools, ToolPanel } from './ui/toolpanel';
 import { toast } from './ui/toast';
 import { Viewer } from './ui/viewer';
 
@@ -92,6 +92,7 @@ function activeViewer(): Viewer {
 // ---------- chrome ----------
 
 function setupChrome(): void {
+  setupCommandSearch();
   $('brand-mark').innerHTML = icon('nib');
   $('boot-mark').innerHTML = icon('nib');
   const label = (id: string, ic: string, text: string, title: string) => {
@@ -195,6 +196,59 @@ function setupChrome(): void {
   $('empty').addEventListener('click', (e) => {
     const a = ((e.target as HTMLElement).closest('[data-a]') as HTMLElement | null)?.dataset.a;
     if (a === 'open') void openDialog();
+  });
+}
+
+function setupCommandSearch(): void {
+  const input = $<HTMLInputElement>('command-search');
+  const results = $('command-results');
+  const container = input.parentElement!;
+  const close = () => { results.hidden = true; };
+  const render = () => {
+    if (!input.value.trim()) {
+      close();
+      return;
+    }
+    const matches = matchingTools(input.value, !!store.doc);
+    results.replaceChildren();
+    for (const tool of matches) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = tool.label;
+      button.addEventListener('click', () => {
+        input.value = '';
+        close();
+        store.setPanel(tool.view);
+        $('panel').querySelector<HTMLElement>('button')?.focus();
+      });
+      results.append(button);
+    }
+    if (!matches.length) results.textContent = 'No matching tools';
+    results.hidden = false;
+  };
+  input.addEventListener('input', render);
+  input.addEventListener('focus', render);
+  container.addEventListener('focusout', (event) => {
+    if (!container.contains(event.relatedTarget as Node | null)) close();
+  });
+  container.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !results.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      input.focus();
+      close();
+      return;
+    }
+    if (event.target !== input || results.hidden) return;
+    const first = results.querySelector('button');
+    if (!first) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      first.click();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      first.focus();
+    }
   });
 }
 
