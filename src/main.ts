@@ -5,6 +5,9 @@ import '@fontsource/hanken-grotesk/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@fontsource/bricolage-grotesque/latin-700.css';
+import '@fontsource/great-vibes/400.css';
+import '@fontsource/dancing-script/400.css';
+import '@fontsource/pacifico/400.css';
 import './styles.css';
 import {
   Cancelled,
@@ -1100,6 +1103,7 @@ async function boot(): Promise<void> {
     busy: withBusy,
     scrollToPage: (i) => viewer.scrollToPage(i),
     applyRedactions: () => void applyRedactions(),
+    dropSignatureField: (x, y) => viewer.dropSignatureField(x, y),
   });
   setupLayout();
   setupNotebookBar();
